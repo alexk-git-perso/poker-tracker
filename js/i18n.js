@@ -7,7 +7,7 @@ const EN = {
   'Bénéfice cumulé dans le temps': 'Cumulative profit over time', 'Vues': 'Views', 'Sessions': 'Sessions', 'Analyse': 'Analysis',
   'Installez l’appli sur votre écran d’accueil pour l’utiliser hors ligne.': 'Install the app on your home screen to use it offline.',
   'Installer': 'Install', 'Pour l’installer : touchez Partager, puis « Sur l’écran d’accueil ».': 'To install it: tap Share, then “Add to Home Screen”.',
-  'sur {n} session': 'over {n} session', 'sur {n} sessions': 'over {n} sessions', '{h} h jouées': '{h} h played', 'aucune session': 'no sessions',
+  'sur {n} session': 'over {n} session', 'sur {n} sessions': 'over {n} sessions', '{d} jouées': '{d} played', 'aucune session': 'no sessions',
   // Session en direct
   'Session en cours': 'Session in progress', 'En cours': 'Live', 'Durée': 'Duration', 'Buy-in total': 'Total buy-in', 'Recaves': 'Rebuys',
   '+ Recave': '+ Rebuy', 'Annuler la dernière recave': 'Undo last rebuy', 'Terminer': 'Finish', 'Montant de la recave (€)': 'Rebuy amount (€)',
@@ -34,7 +34,7 @@ const EN = {
   'Comment c’est calculé': 'How it’s calculated',
   'Bénéfice = cash-out − buy-in (recaves comprises). Bénéfice horaire = bénéfice ÷ heures jouées, sur les sessions avec une durée. ROI tournoi = bénéfice des tournois ÷ total des buy-ins de tournoi. Places payées = tournois terminés avec un cash-out.': 'Profit = cash-out − buy-in (rebuys included). Hourly profit = profit ÷ hours played, for sessions with a duration. Tournament ROI = tournament profit ÷ total tournament buy-ins. In the money = tournaments finished with a cash-out.',
   // Formulaire
-  'Nouvelle session': 'New session', 'Modifier la session': 'Edit session', 'Type': 'Type', 'Date': 'Date', 'Durée (h)': 'Duration (h)', '3,5': '3.5',
+  'Nouvelle session': 'New session', 'Modifier la session': 'Edit session', 'Type': 'Type', 'Date': 'Date', 'Heures': 'Hours',
   'Lieu': 'Venue', 'Casino, en ligne…': 'Casino, online…', 'Jeu / limite': 'Game / stakes', 'Buy-in total (€)': 'Total buy-in (€)',
   'Meilleure main': 'Best hand', 'Notes': 'Notes', 'Table, mains marquantes…': 'Table, notable hands…', 'Supprimer': 'Delete',
   'Partager en image': 'Share as image', 'Démarrer maintenant': 'Start now', 'Enregistrer': 'Save',
@@ -60,7 +60,7 @@ const EN = {
   'Image copiée : collez-la dans votre messagerie.': 'Image copied: paste it into your messaging app.', 'Copie refusée par ce navigateur : utilisez Partager.': 'This browser blocked copying: use Share.',
   'Mon bilan poker': 'My poker summary', 'Bilan cash game': 'Cash game summary', 'Bilan tournois': 'Tournament summary', 'Bilan': 'Summary',
   'Bilan de {name}': '{name}’s summary', 'Session de poker': 'Poker session', 'Buy-in': 'Buy-in', 'Cash-out': 'Cash-out', 'Place': 'Position',
-  '{p} sur {n}': '{p} of {n}', '{h} h de jeu': '{h} h played',
+  '{p} sur {n}': '{p} of {n}', '{d} de jeu': '{d} played',
   // Paramètres
   'Paramètres': 'Settings', 'Choisir une photo': 'Choose a photo', 'Recadrer': 'Crop', 'Retirer la photo': 'Remove photo',
   'Main de départ préférée': 'Favourite starting hand', 'Choisir 2 cartes': 'Choose 2 cards', 'Nom de joueur': 'Player name', 'Votre nom ou pseudo': 'Your name or nickname',

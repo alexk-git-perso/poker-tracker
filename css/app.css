@@ -207,3 +207,4 @@ html,body{overscroll-behavior-x:none}
 .fab[hidden]{display:none}
 .acts.one{flex-wrap:nowrap}.acts.one .btn{white-space:nowrap;padding-left:14px;padding-right:14px}
 #gls label{display:grid;gap:6px}
+.dur{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px;align-items:center;color:var(--mute);font-size:14px}
