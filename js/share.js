@@ -1,7 +1,8 @@
 // Carte 1080×1350 dessinée sur un canvas, puis partage natif (WhatsApp, Messages…) ou téléchargement.
 import { summary, cumulative, profitOf } from './stats.js';
 import { eur, fmtD, num, pct } from './format.js';
-import { t, tn, ord } from './i18n.js';
+import { t, tn, ord, lang } from './i18n.js';
+import { fmtDur } from './duree.js';
 const tr = t; // « t » sert aussi de variable locale (tournoi)
 const placeTxt = s => s.joueurs ? tr('{p} sur {n}', { p: ord(s.place), n: s.joueurs }) : ord(s.place);
 import { theme, initials, loadImage } from './profile.js';
@@ -195,4 +196,4 @@ function album(x, s, imgs, { th, photo, name, chip, T, fit }) {
   if (hand.length) hand.forEach((c, i) => drawCard(x, c, 1010 - (hand.length - i) * 56 + 6, 1212, 50));
 }
 
-const dur = s => tr('{h} h de jeu', { h: num(s.duree) });
+const dur = s => tr('{d} de jeu', { d: fmtDur(s.duree, lang === 'en') });

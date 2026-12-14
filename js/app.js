@@ -4,8 +4,10 @@ import { esc, eur, fmtD, fmtM, today, uid, num, pct } from './format.js';
 import { card, shareImage, canShareFiles, download } from './share.js';
 import { THEMES, applyTheme, initials, sourceFromFile, defaultCrop, clampCrop, drawCrop, cropToPhoto, loadImage, sessionPhoto } from './profile.js';
 import { liveTotals, finishLive, clock } from './live.js';
+import { toHM, fromHM, fmtDur } from './duree.js';
 import { RANKS, SUITS, suitOf, rankLabel, isCard, handName, cardHTML } from './cards.js';
 import { t, tn, ord, lang, pref, setPref, translateDOM, CURRENCIES, cur, setCur, sym } from './i18n.js';
+const dur = h => fmtDur(h, lang === 'en');
 
 const $ = id => document.getElementById(id);
 const APP_VERSION = self.APP_VERSION || '?';
@@ -20,7 +22,7 @@ const cls = v => (v == null ? '' : v >= 0 ? 'pos' : 'neg');
 function render() {
   const L = view(), k = summary(L), all = data();
   $('tot').textContent = eur(k.profit, true);
-  $('sub').textContent = k.n ? tn(k.n, 'sur {n} session', 'sur {n} sessions') + (k.h ? ' · ' + t('{h} h jouées', { h: num(k.h) }) : '') : t('aucune session');
+  $('sub').textContent = k.n ? tn(k.n, 'sur {n} session', 'sur {n} sessions') + (k.h ? ' · ' + t('{d} jouées', { d: dur(k.h) }) : '') : t('aucune session');
 
   const cards = [
     [t('Bénéfice horaire'), k.hourly == null ? '—' : eur(k.hourly, true) + '/h', k.hourly],
@@ -34,7 +36,7 @@ function render() {
   const rev = L.slice().reverse();
   $('list').innerHTML = rev.length ? rev.map(s => {
     const p = profitOf(s), tt = s.type === 'tournoi';
-    const meta = fmtD(s.date) + (s.duree ? ' · ' + num(s.duree) + ' h' : '') + (tt && s.place ? ' · ' + ord(s.place) + (s.joueurs ? '/' + s.joueurs : '') : '') + (s.recaves ? ' · ' + tn(s.recaves, '{n} recave', '{n} recaves') : '');
+    const meta = fmtD(s.date) + (s.duree ? ' · ' + dur(s.duree) : '') + (tt && s.place ? ' · ' + ord(s.place) + (s.joueurs ? '/' + s.joueurs : '') : '') + (s.recaves ? ' · ' + tn(s.recaves, '{n} recave', '{n} recaves') : '');
     return `<button class="row" data-id="${esc(s.id)}"><span class="chipi ${tt ? 't' : ''}">${tt ? 'MTT' : 'CG'}</span><span><span class="d">${esc(s.lieu || t('Session'))}${photosOf(s).length ? `<svg class="ico" viewBox="0 0 24 24" role="img" aria-label="${esc(t('Avec photo'))}"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>` : ''}</span> <span class="m">· ${esc(s.jeu || (tt ? t('Tournoi') : t('Cash game')))}</span><br><span class="m">${esc(meta)}</span>${s.hand?.length ? `<span class="cards" title="${esc(handName(s.hand))}">${s.hand.filter(isCard).map(c => cardHTML(c)).join('')}</span>` : ''}</span><span class="p ${cls(p)}">${eur(p, true)}<small>${eur(s.buyin)} → ${eur(s.cashout)}</small></span></button>`;
   }).join('') : `<div class="empty">${t('Aucune session pour ce filtre. Ajoutez-en une avec « + Session ».')}</div>`;
 
@@ -132,8 +134,8 @@ tabs.forEach(t => t.onclick = () => showTab(t.id));
 try { const t = localStorage.getItem('poker-tab'); if (t && $(t)) showTab(t); } catch (e) { /* facultatif */ }
 
 /* ---------- Formulaire ---------- */
-const F = ['date', 'duree', 'lieu', 'jeu', 'buyin', 'cashout', 'place', 'joueurs', 'notes'];
-const NUM = ['duree', 'buyin', 'cashout', 'place', 'joueurs'];
+const F = ['date', 'lieu', 'jeu', 'buyin', 'cashout', 'place', 'joueurs', 'notes'];
+const NUM = ['buyin', 'cashout', 'place', 'joueurs'];
 function setType(t) {
   ftype = t;
   document.querySelectorAll('#ty button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
@@ -149,7 +151,7 @@ function live() {
 ['f-buyin', 'f-cashout'].forEach(i => $(i).oninput = live);
 let openedNew = false, created = false, orig = null, lastSaved = '', photosLoading = false, saveT = null;
 // Empreinte de la saisie : sert à savoir s'il reste quelque chose à enregistrer.
-const snap = () => JSON.stringify([ftype, F.map(f => $('f-' + f).value.trim()), formHand, formPhotos.map(p => p.id)]);
+const snap = () => JSON.stringify([ftype, F.map(f => $('f-' + f).value.trim()), $('f-dh').value, $('f-dm').value, formHand, formPhotos.map(p => p.id)]);
 function formBtns() {
   $('ft').textContent = t(openedNew ? 'Nouvelle session' : 'Modifier la session');
   $('del').hidden = !editing;
@@ -160,6 +162,8 @@ function openForm(s) {
   const last = sortByDate(S).pop();
   const v = s || { date: today(), lieu: last?.lieu || '', jeu: last?.jeu || '', type: last?.type || 'cash' };
   F.forEach(f => $('f-' + f).value = v[f] ?? '');
+  const [dh, dm] = v.duree > 0 ? toHM(v.duree) : ['', ''];
+  $('f-dh').value = dh; $('f-dm').value = dm;
   setType(v.type || 'cash');
   formHand = (v.hand || []).filter(isCard); renderHandBtn();
   setFormPhotos([]);
@@ -221,6 +225,7 @@ $('frm').onsubmit = e => { e.preventDefault(); flushSave(); };
 function saveForm() {
   const o = { id: editing || uid(), type: ftype };
   F.forEach(f => { const v = $('f-' + f).value.trim(); o[f] = NUM.includes(f) ? (v === '' ? null : +v) : v; });
+  o.duree = fromHM($('f-dh').value.trim(), $('f-dm').value.trim());
   o.buyin ||= 0; o.cashout ||= 0;
   const prev = editing && S.find(s => s.id === editing);
   if (prev?.recaves) o.recaves = prev.recaves;
